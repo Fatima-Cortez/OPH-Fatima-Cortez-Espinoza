@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPH - Fatima Cortez Espinoza</title>
+  <style>
+    :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--success:#22c55e}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:20px}
+    .container{max-width:1050px;margin:auto}
+    header{text-align:center;margin-bottom:24px}
+    header h1{font-size:1.8rem} header p{color:var(--muted)}
+    .tabs{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+    .tab-btn{background:var(--card);color:var(--muted);border:1px solid var(--border);padding:10px 22px;border-radius:10px;font-weight:600;cursor:pointer}
+    .tab-btn.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+    input,select,textarea{width:100%;background:#0f172a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.92rem;font-family:inherit}
+    textarea{resize:vertical;min-height:70px}
+    .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+    .btn{background:var(--accent);color:#0f172a;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+    .btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .btn-sm{padding:6px 12px;font-size:.8rem}
+    .output-block{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:14px}
+    .output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+    .output-header h3{font-size:.95rem;color:var(--accent)}
+    .output-content{font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+    .code-box{font-family:ui-monospace,Menlo,monospace;font-size:.86rem;color:#e2e8f0;background:#020617;padding:12px;border-radius:8px;overflow-x:auto}
+    .toast{position:fixed;bottom:20px;right:20px;background:var(--success);color:#052e16;font-weight:700;padding:10px 18px;border-radius:8px;opacity:0;transition:.25s}
+    .toast.show{opacity:1}.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>InvestigaciónPro</h1>
+      <p>Generador de Matriz de Consistencia y Ecuaciones de Búsqueda Académica</p>
+    </header>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('matriz',this)">Generador de Matriz</button>
+      <button class="tab-btn" onclick="switchTab('ecuaciones',this)">Ecuaciones de Búsqueda</button>
+    </div>
+
+    <div id="tab-matriz" class="tab-panel active">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="nivel">Nivel de investigación</label>
+            <select id="nivel" onchange="actualizarLabelsNivel()">
+              <option value="correlacional">Correlacional (relación)</option>
+              <option value="explicativo">Explicativo / Causal (influencia)</option>
+              <option value="multivariado">Multivariado (múltiples VI → VD)</option>
+              <option value="comparativo">Comparativo (diferencias)</option>
+              <option value="descriptivo">Descriptivo (solo V1)</option>
+            </select>
+          </div>
+          <div><label for="poblacion">Población / Unidad de análisis</label><input id="poblacion" placeholder="Ej: los clientes de tiendas minoristas"></div>
+          <div><label for="v1" id="label-v1">Variable 1 / Independiente (VI)</label><input id="v1" placeholder="Ej: calidad de servicio"><div class="hint" id="hint-v1">Variable independiente principal.</div></div>
+          <div><label for="v2">Variable 2 / Dependiente (VD)</label><input id="v2" placeholder="Ej: satisfacción del cliente"><div class="hint">Déjalo vacío si el nivel es descriptivo.</div></div>
+          <div><label for="lugar">Lugar / Contexto</label><input id="lugar" placeholder="Ej: Huaraz, Áncash"></div>
+          <div><label for="anio">Año / Periodo</label><input id="anio" placeholder="Ej: 2026"></div>
+        </div>
+        <div style="margin-top:16px"><label for="dimensiones">Dimensiones opcionales (separadas por coma)</label><input id="dimensiones" placeholder="Ej: fiabilidad, capacidad de respuesta, empatía"></div>
+        <div class="actions">
+          <button class="btn" onclick="generarMatriz()">Generar Matriz</button>
+          <button class="btn btn-secondary" onclick="cargarEjemploMatriz()">Cargar ejemplo</button>
+          <button class="btn btn-secondary" onclick="cargarEjemploMultivariado()">Ejemplo multivariado</button>
+          <button class="btn btn-secondary" onclick="copiarTodoMatriz()">Copiar todo</button>
+        </div>
+      </div>
+      <div id="matriz-resultados" class="card" style="display:none">
+        <div class="output-block"><div class="output-header"><h3>Problema General y Específicos</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-problemas')">Copiar</button></div><div id="out-problemas" class="output-content"></div></div>
+        <div class="output-block"><div class="output-header"><h3>Objetivo General y Específicos</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-objetivos')">Copiar</button></div><div id="out-objetivos" class="output-content"></div></div>
+        <div class="output-block"><div class="output-header"><h3>Hipótesis</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-hipotesis')">Copiar</button></div><div id="out-hipotesis" class="output-content"></div></div>
+      </div>
+    </div>
+
+    <div id="tab-ecuaciones" class="tab-panel">
+      <div class="card">
+        <div class="grid-2">
+          <div><label for="kw-v1">Término principal 1 y sinónimos</label><input id="kw-v1" placeholder="Ej: WACC, weighted average cost of capital"></div>
+          <div><label for="kw-v2">Término principal 2 y sinónimos</label><input id="kw-v2" placeholder="Ej: firm value, corporate valuation"></div>
+          <div><label for="kw-ctx">Contexto / País / Sector</label><input id="kw-ctx" placeholder="Ej: Peru, Latin America"></div>
+          <div class="grid-2" style="gap:10px"><div><label for="year-from">Año desde</label><input type="number" id="year-from" value="2020"></div><div><label for="year-to">Año hasta</label><input type="number" id="year-to" value="2026"></div></div>
+        </div>
+        <div class="actions"><button class="btn" onclick="generarEcuaciones()">Generar Ecuaciones</button><button class="btn btn-secondary" onclick="cargarEjemploEcuaciones()">Cargar ejemplo</button></div>
+      </div>
+      <div id="ecuaciones-resultados" class="card" style="display:none">
+        <div class="output-block"><div class="output-header"><h3>Scopus</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-scopus')">Copiar</button></div><div id="eq-scopus" class="output-content code-box"></div></div>
+        <div class="output-block"><div class="output-header"><h3>ScienceDirect</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-sd')">Copiar</button></div><div id="eq-sd" class="output-content code-box"></div></div>
+        <div class="output-block"><div class="output-header"><h3>Web of Science (WoS)</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-wos')">Copiar</button></div><div id="eq-wos" class="output-content code-box"></div></div>
+        <div class="output-block"><div class="output-header"><h3>SciELO / Redalyc</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-scielo')">Copiar</button></div><div id="eq-scielo" class="output-content code-box"></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast">¡Copiado al portapapeles!</div>
+
+  <script>
+    function switchTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active')}
+    function actualizarLabelsNivel(){const n=document.getElementById('nivel').value,l=document.getElementById('label-v1'),h=document.getElementById('hint-v1'),v=document.getElementById('v1');if(n==='multivariado'){l.textContent='Variables Independientes — VI (separadas por coma)';h.textContent='Ingresa 2 o más VI separadas por coma.';v.placeholder='Ej: calidad de servicio, precio percibido, marketing digital'}else{l.textContent='Variable 1 / Independiente (VI)';h.textContent='Variable independiente principal.';v.placeholder='Ej: calidad de servicio'}}
+    function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+    function copiarTexto(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>showToast('¡Copiado al portapapeles!'))}
+    function copiarTodoMatriz(){const r=document.getElementById('matriz-resultados');if(r.style.display==='none')generarMatriz();const t='PROBLEMAS:\n'+document.getElementById('out-problemas').textContent+'\n\nOBJETIVOS:\n'+document.getElementById('out-objetivos').textContent+'\n\nHIPÓTESIS:\n'+document.getElementById('out-hipotesis').textContent;navigator.clipboard.writeText(t).then(()=>showToast('¡Matriz completa copiada!'))}
+    function cargarEjemploMatriz(){document.getElementById('nivel').value='correlacional';actualizarLabelsNivel();document.getElementById('v1').value='calidad de servicio';document.getElementById('v2').value='satisfacción del cliente';document.getElementById('poblacion').value='los clientes de tiendas minoristas';document.getElementById('lugar').value='Huaraz';document.getElementById('anio').value='2026';document.getElementById('dimensiones').value='fiabilidad, capacidad de respuesta, empatía';generarMatriz()}
+    function cargarEjemploMultivariado(){document.getElementById('nivel').value='multivariado';actualizarLabelsNivel();document.getElementById('v1').value='calidad de servicio, precio percibido, marketing digital';document.getElementById('v2').value='intención de recompra';document.getElementById('poblacion').value='los clientes de tiendas de calzado urbano';document.getElementById('lugar').value='Huaraz';document.getElementById('anio').value='2026';document.getElementById('dimensiones').value='';generarMatriz()}
+    function listarConY(arr){if(!arr.length)return '[Variables Independientes]';if(arr.length===1)return arr[0];if(arr.length===2)return arr[0]+' y '+arr[1];return arr.slice(0,-1).join(', ')+' y '+arr[arr.length-1]}
+    function generarMatriz(){
+      const nivel=document.getElementById('nivel').value,v1Raw=document.getElementById('v1').value.trim(),v1=v1Raw||'[Variable 1]',v2=document.getElementById('v2').value.trim()||'[Variable 2]',pob=document.getElementById('poblacion').value.trim()||'[la población]',lugar=document.getElementById('lugar').value.trim()||'[lugar]',anio=document.getElementById('anio').value.trim()||'2026',dimsRaw=document.getElementById('dimensiones').value.trim(),dims=dimsRaw?dimsRaw.split(',').map(s=>s.trim()).filter(Boolean):[],ctx='en '+pob+', '+lugar+', '+anio;
+      let pg='',og='',h1='',h0='',pe=[],oe=[],he=[];
+      if(nivel==='multivariado'){
+        const vis=v1Raw?v1Raw.split(',').map(s=>s.trim()).filter(Boolean):['[VI 1]','[VI 2]'],lista=listarConY(vis);pg='¿En qué medida influyen conjuntamente '+lista+' sobre '+v2+' '+ctx+'?';og='Determinar el efecto conjunto de '+lista+' sobre '+v2+' '+ctx+'.';h1='Las variables '+lista+' influyen conjuntamente de manera significativa en '+v2+' '+ctx+'.';h0='Las variables '+lista+' no influyen conjuntamente de manera significativa en '+v2+' '+ctx+'.';
+        let i=1;vis.forEach(vi=>{pe.push('PE'+i+': ¿En qué medida influye '+vi+' en '+v2+' '+ctx+'?');oe.push('OE'+i+': Determinar la influencia individual de '+vi+' en '+v2+' '+ctx+'.');he.push('HE'+i+': La variable '+vi+' influye significativamente en '+v2+' '+ctx+'.');i++});dims.forEach(d=>{pe.push('PE'+i+': ¿En qué medida se relaciona la dimensión '+d+' con '+v2+' '+ctx+'?');oe.push('OE'+i+': Analizar el efecto de la dimensión '+d+' en '+v2+' '+ctx+'.');he.push('HE'+i+': La dimensión '+d+' tiene un efecto significativo en '+v2+' '+ctx+'.');i++});
+      }else if(nivel==='correlacional'){
+        pg='¿En qué medida se relaciona '+v1+' con '+v2+' '+ctx+'?';og='Determinar la relación entre '+v1+' y '+v2+' '+ctx+'.';h1='Existe una relación significativa entre '+v1+' y '+v2+' '+ctx+'.';h0='No existe una relación significativa entre '+v1+' y '+v2+' '+ctx+'.';
+        dims.forEach((d,i)=>{pe.push('PE'+(i+1)+': ¿En qué medida se relaciona la dimensión '+d+' con '+v2+' '+ctx+'?');oe.push('OE'+(i+1)+': Determinar la relación entre la dimensión '+d+' y '+v2+' '+ctx+'.');he.push('HE'+(i+1)+': Existe una relación significativa entre la dimensión '+d+' y '+v2+' '+ctx+'.')});
+      }else if(nivel==='explicativo'){
+        pg='¿De qué manera influye '+v1+' en '+v2+' '+ctx+'?';og='Determinar la influencia de '+v1+' en '+v2+' '+ctx+'.';h1='La variable '+v1+' influye significativamente en '+v2+' '+ctx+'.';h0='La variable '+v1+' no influye significativamente en '+v2+' '+ctx+'.';
+        dims.forEach((d,i)=>{pe.push('PE'+(i+1)+': ¿De qué manera influye la dimensión '+d+' en '+v2+' '+ctx+'?');oe.push('OE'+(i+1)+': Determinar la influencia de la dimensión '+d+' en '+v2+' '+ctx+'.');he.push('HE'+(i+1)+': La dimensión '+d+' influye significativamente en '+v2+' '+ctx+'.')});
+      }else if(nivel==='comparativo'){
+        pg='¿Existen diferencias significativas en '+v2+' según '+v1+' '+ctx+'?';og='Comparar los niveles de '+v2+' según '+v1+' '+ctx+'.';h1='Existen diferencias significativas en '+v2+' según '+v1+' '+ctx+'.';h0='No existen diferencias significativas en '+v2+' según '+v1+' '+ctx+'.';
+        dims.forEach((d,i)=>{pe.push('PE'+(i+1)+': ¿Existen diferencias significativas en '+v2+' respecto a '+d+' '+ctx+'?');oe.push('OE'+(i+1)+': Comparar '+v2+' respecto a '+d+' '+ctx+'.');he.push('HE'+(i+1)+': Existen diferencias significativas en '+v2+' respecto a '+d+' '+ctx+'.')});
+      }else{
+        pg='¿Cuál es el nivel de '+v1+' '+ctx+'?';og='Describir el nivel de '+v1+' '+ctx+'.';h1='El nivel de '+v1+' '+ctx+' es favorable.';h0='El nivel de '+v1+' '+ctx+' no es favorable.';
+        dims.forEach((d,i)=>{pe.push('PE'+(i+1)+': ¿Cuál es el nivel de la dimensión '+d+' '+ctx+'?');oe.push('OE'+(i+1)+': Describir el nivel de la dimensión '+d+' '+ctx+'.');he.push('HE'+(i+1)+': El nivel de la dimensión '+d+' '+ctx+' es favorable.')});
+      }
+      document.getElementById('out-problemas').textContent='PG: '+pg+(pe.length?'\\n\\n'+pe.join('\\n'):'');
+      document.getElementById('out-objetivos').textContent='OG: '+og+(oe.length?'\\n\\n'+oe.join('\\n'):'');
+      document.getElementById('out-hipotesis').textContent='HG (H1): '+h1+'\nH0: '+h0+(he.length?' \n\n'+he.join('\n'):'');
+      document.getElementById('matriz-resultados').style.display='block';
+    }
+    function formatGroup(raw){const items=raw.split(',').map(s=>s.trim()).filter(Boolean);if(!items.length)return '';return '('+items.map(t=>t.includes(' ')?'\"'+t+'\"':t).join(' OR ')+')'}
+    function cargarEjemploEcuaciones(){document.getElementById('kw-v1').value='WACC, weighted average cost of capital, costo promedio ponderado de capital';document.getElementById('kw-v2').value='firm value, corporate valuation, valor de la empresa';document.getElementById('kw-ctx').value='Peru, Latin America';document.getElementById('year-from').value=2020;document.getElementById('year-to').value=2026;generarEcuaciones()}
+    function generarEcuaciones(){const g1=formatGroup(document.getElementById('kw-v1').value),g2=formatGroup(document.getElementById('kw-v2').value),g3=formatGroup(document.getElementById('kw-ctx').value),y1=parseInt(document.getElementById('year-from').value,10)||2020,y2=parseInt(document.getElementById('year-to').value,10)||2026,groups=[g1,g2,g3].filter(Boolean);if(!groups.length){showToast('Ingresa al menos un término');return}const base=groups.join(' AND ');document.getElementById('eq-scopus').textContent='TITLE-ABS-KEY ( '+base+' ) AND PUBYEAR > '+(y1-1)+' AND PUBYEAR < '+(y2+1);document.getElementById('eq-sd').textContent=base+'  [Filtrar por años: '+y1+'–'+y2+']';document.getElementById('eq-wos').textContent='TS=('+base+') AND PY=('+y1+'-'+y2+')';document.getElementById('eq-scielo').textContent='('+base+') AND year_cluster:['+y1+' TO '+y2+']';document.getElementById('ecuaciones-resultados').style.display='block'}
+  </script>
+</body>
+</html>
